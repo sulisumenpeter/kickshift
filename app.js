@@ -17,14 +17,37 @@ g.fillStyle=j%3?lights[index]:colors[index];g.globalAlpha=Math.random()*(1-t)*(.
 }}
 onresize=sea
 function change(n){if(section===2)return lineup(featured+n);select(wrap(index+n))}
-function select(i){
+const pick=$('#pick'), playback=document.createElement('button')
+let heroTimer, heroVisible=false, paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function scheduleHero(){
+ clearTimeout(heroTimer)
+ playback.textContent=paused?'▶':'Ⅱ'
+ playback.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow')
+ if(paused||!heroVisible||document.hidden||modal.open||nav.classList.contains('open'))return
+ heroTimer=setTimeout(()=>{
+  if(!modal.open&&!document.hidden&&heroVisible&&!pick.querySelector('#copy :focus,#hero:focus'))select(wrap(index+1),true)
+  else scheduleHero()
+ },6000)
+}
+playback.onclick=()=>{paused=!paused;scheduleHero()}
+new IntersectionObserver(([entry])=>{
+ heroVisible=entry.intersectionRatio>=.8
+ scheduleHero()
+},{threshold:[.8]}).observe(pick)
+document.addEventListener('visibilitychange',scheduleHero)
+new MutationObserver(scheduleHero).observe(modal,{attributes:true,attributeFilter:['open']})
+new MutationObserver(scheduleHero).observe(nav,{attributes:true,attributeFilter:['class']})
+function select(i,automatic=false){
 index=i;set('c',colors[i]);set('shade',shades[i]);set('light',lights[i]);sea()
 $('#copy').innerHTML='<small>'+names[i]+([' HIGH-TOP',' RUNNER',' HIGH-TOP',' RUNNER',' LOW-TOP',' TRAIL'][i])+'</small><h1>'+titles[i]+'</h1><div class=row><button class=cta onclick="shop()">Shop '+names[i]+'</button><strong>'+price(prices[i])+'</strong></div>'
 $('#hero').innerHTML=shoe(i);$('#hero').ariaLabel='Shop '+names[i];$('#hero').onclick=()=>shop()
 $('#hero i').animate([{transform:'translate(65%,25%) rotate(32deg)',opacity:0},{}],{duration:650,easing:'ease-out'})
 $('#copy').animate([{transform:'translateX(-20%)',opacity:0},{}],450)
 $('.controls').innerHTML='<button aria-label=Previous onclick="change(-1)">←</button>'+names.map((a,j)=>'<button aria-label="'+a+'" onclick="select('+j+')" class="dot '+(j===i?'active':'')+'" style="--d:'+colors[j]+'"></button>').join('')+'<button aria-label=Next onclick="change(1)">→</button>'
-if(typeof select.ready!=='undefined')setLook(i)
+$('.controls').append(playback)
+scheduleHero()
+if(automatic)return
+if(select.ready)setLook(i)
 if(select.ready)lineup(i)
 $('#walker').innerHTML=shoe(i)
 }

@@ -111,6 +111,8 @@ dialog{border:0;background:#faf8f2;padding:30px;width:min(460px,100%);max-width:
 #measure{bottom:24%;width:45%}#line .parcel{width:56vw;bottom:41%}
 #sizesLine{gap:6px}#sizesLine button{width:min(12vw,46px)}
 }
+#pick .controls button:last-child{font:bold 15px Arial;width:24px;height:32px}
+@media(max-width:720px){#pick .controls{gap:4vw}}
 </style>
 <header class=dark><a class=logo href="#pick"><img src=mark.svg>KICKSHIFT</a><button id=menu>MENU</button><nav></nav><button id=bag aria-label="Shopping bag"><svg width="28" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9H24L26 27H2Z M9 12V7a5 5 0 0110 0v5"/></svg><span id=count></span></button></header>
 <section id=pick><div id=sun></div><canvas></canvas><div id=copy></div><button id=hero></button><div class=controls></div></section>
